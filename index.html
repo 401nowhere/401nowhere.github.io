@@ -21,14 +21,19 @@
       --link-hover: #f0e8e0;
       --card-bg: rgba(255, 255, 255, 0.04);
       --card-border: rgba(255, 255, 255, 0.08);
-      /* Sunrise gold to peach - dawn light */
-      --beam-core: rgba(245, 201, 138, 0.60);
-      --beam-mid: rgba(242, 184, 160, 0.22);
+      /* Sunrise gold to peach - dawn light (subdued) */
+      --beam-core: rgba(245, 201, 138, 0.35);
+      --beam-mid: rgba(242, 184, 160, 0.12);
       --beam-edge: rgba(240, 180, 150, 0);
-      --haku-glow-center: rgba(245, 201, 138, 0.82);
-      --haku-glow-mid: rgba(242, 184, 160, 0.40);
+      /* Glow reduced for lit-from-outside feel */
+      --haku-glow-center: rgba(245, 201, 138, 0.45);
+      --haku-glow-mid: rgba(242, 184, 160, 0.20);
       --haku-glow-edge: rgba(240, 180, 150, 0);
       --haku-text-color: #f5d8b0;
+      --haku-text-highlight: #fff8e8;
+      --haku-text-shadow: #c8a070;
+      --haku-drop-shadow: rgba(0, 0, 0, 0.35);
+      --name-ambient: rgba(245, 201, 138, 0.06);
       --grain-opacity: 0.025;
       --light-source-bg: radial-gradient(
         circle,
@@ -52,14 +57,19 @@
       --link-hover: #5a3818;
       --card-bg: rgba(0, 0, 0, 0.025);
       --card-border: rgba(0, 0, 0, 0.06);
-      /* Sunset orange/amber - evening warmth */
-      --beam-core: rgba(224, 120, 64, 0.38);
-      --beam-mid: rgba(240, 168, 96, 0.20);
+      /* Sunset orange/amber - evening warmth (subdued) */
+      --beam-core: rgba(224, 120, 64, 0.25);
+      --beam-mid: rgba(240, 168, 96, 0.12);
       --beam-edge: rgba(240, 160, 90, 0);
-      --haku-glow-center: rgba(224, 120, 64, 0.58);
-      --haku-glow-mid: rgba(240, 168, 96, 0.30);
+      /* Glow reduced, still visible */
+      --haku-glow-center: rgba(224, 120, 64, 0.35);
+      --haku-glow-mid: rgba(240, 168, 96, 0.18);
       --haku-glow-edge: rgba(240, 160, 90, 0);
       --haku-text-color: #c86828;
+      --haku-text-highlight: #e88040;
+      --haku-text-shadow: #985018;
+      --haku-drop-shadow: rgba(80, 50, 30, 0.28);
+      --name-ambient: rgba(224, 120, 64, 0.04);
       --grain-opacity: 0.03;
       --light-source-bg: radial-gradient(
         circle,
@@ -78,9 +88,8 @@
 
     html {
       font-size: 18px;
-      /* Ensure single scroll context */
       height: auto;
-      overflow-x: hidden;
+      overflow-x: clip;
       overflow-y: auto;
     }
 
@@ -92,11 +101,8 @@
       letter-spacing: 0.03em;
       color: var(--text-primary);
       background: var(--bg-base);
-      /* Remove min-height: 100vh to avoid scroll issues */
       min-height: 100%;
-      transition: background 0.4s ease, color 0.3s ease;
-      /* Only hide horizontal overflow, let document scroll naturally */
-      overflow-x: hidden;
+      overflow-x: clip;
       position: relative;
     }
 
@@ -114,16 +120,17 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
     }
 
-    /* Light layer container - fixed size, no scroll interference */
+    /* Light layer container - positioned relative to container, no contribution to scroll */
     .light-layer {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
+      height: 100%;
       pointer-events: none;
-      /* Prevent light layer from creating scroll */
-      overflow: hidden;
+      overflow: clip;
       z-index: 1;
+      clip-path: inset(0);
     }
 
     /* Light beam SVG container */
@@ -140,8 +147,8 @@
     /* Light source glow at page top-right */
     .light-source {
       position: absolute;
-      top: -12px;
-      right: -12px;
+      top: 0;
+      right: 0;
       width: 48px;
       height: 48px;
       background: var(--light-source-bg);
@@ -149,7 +156,13 @@
       pointer-events: none;
       z-index: 3;
       opacity: var(--light-source-opacity);
-      transition: opacity 0.4s ease;
+      transform: translate(12px, -12px);
+    }
+
+    /* Wrapper to establish positioning context for light layer */
+    .page-wrapper {
+      position: relative;
+      min-height: 100vh;
     }
 
     .container {
@@ -175,7 +188,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.3s ease;
       z-index: 100;
     }
 
@@ -207,6 +219,24 @@
       margin-bottom: 0.6rem;
     }
 
+    /* Ambient glow around name area */
+    .name-container::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 180%;
+      height: 200%;
+      background: radial-gradient(
+        ellipse 50% 50% at 55% 45%,
+        var(--name-ambient) 0%,
+        transparent 70%
+      );
+      pointer-events: none;
+      z-index: -1;
+    }
+
     .name {
       font-family: 'Noto Serif JP', serif;
       font-size: 2.6rem;
@@ -225,58 +255,56 @@
       display: inline-block;
     }
 
+    /* Soft glow pool behind character (lit from outside, not self-luminous) */
     .char-haku-glow {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 4.2rem;
-      height: 4.8rem;
+      width: 3.8rem;
+      height: 4.2rem;
       background: radial-gradient(
-        ellipse 100% 115% at 50% 48%,
+        ellipse 90% 100% at 55% 45%,
         var(--haku-glow-center) 0%,
-        var(--haku-glow-mid) 50%,
+        var(--haku-glow-mid) 55%,
         var(--haku-glow-edge) 100%
       );
-      filter: blur(12px);
+      filter: blur(14px);
       opacity: 1;
       pointer-events: none;
       z-index: 0;
     }
 
-    @keyframes haku-glow-pulse {
-      0%, 100% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 1;
-      }
-      50% {
-        transform: translate(-50%, -50%) scale(1.05);
-        opacity: 0.9;
-      }
-    }
-
-    [data-theme="dark"] .char-haku-glow {
-      animation: haku-glow-pulse 12s ease-in-out infinite;
+    /* Drop shadow cast to lower-left (light from upper-right) */
+    .char-haku-shadow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-55%, -45%);
+      font-family: 'Noto Serif JP', serif;
+      font-size: 2.6rem;
+      font-weight: 500;
+      color: var(--haku-drop-shadow);
+      filter: blur(2px);
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 0;
+      user-select: none;
     }
 
     .char-haku {
       position: relative;
       z-index: 1;
-      color: var(--haku-text-color);
-    }
-
-    [data-theme="dark"] .char-haku {
-      text-shadow: 0 0 18px rgba(245, 201, 138, 0.5);
-    }
-
-    [data-theme="light"] .char-haku {
-      text-shadow: 0 0 12px rgba(224, 120, 64, 0.40);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .char-haku-glow {
-        animation: none !important;
-      }
+      /* Gradient text: brighter upper-right, dimmer lower-left */
+      background: linear-gradient(
+        225deg,
+        var(--haku-text-highlight) 0%,
+        var(--haku-text-color) 50%,
+        var(--haku-text-shadow) 100%
+      );
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
     .user-id {
@@ -313,7 +341,6 @@
       text-decoration: none;
       font-size: 1rem;
       font-weight: 400;
-      transition: color 0.2s ease;
     }
 
     .links a:hover {
@@ -410,86 +437,89 @@
   </style>
 </head>
 <body data-theme="dark">
-  <!-- Light layer: document-relative, scrolls with page -->
-  <div class="light-layer" id="lightLayer">
-    <svg class="light-beam-svg" id="beamSvg" aria-hidden="true">
-      <defs>
-        <linearGradient id="beamGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="var(--beam-edge)" />
-          <stop offset="30%" stop-color="var(--beam-mid)" />
-          <stop offset="50%" stop-color="var(--beam-core)" />
-          <stop offset="70%" stop-color="var(--beam-mid)" />
-          <stop offset="100%" stop-color="var(--beam-edge)" />
-        </linearGradient>
-        <filter id="beamBlur">
-          <feGaussianBlur stdDeviation="8" />
-        </filter>
-      </defs>
-      <polygon id="beamPath" fill="url(#beamGradient)" filter="url(#beamBlur)" />
-    </svg>
-    <div class="light-source" id="lightSource"></div>
-  </div>
+  <!-- Page wrapper establishes positioning context for light layer -->
+  <div class="page-wrapper" id="pageWrapper">
+    <!-- Light layer: sized to wrapper, never extends scroll -->
+    <div class="light-layer" id="lightLayer">
+      <svg class="light-beam-svg" id="beamSvg" aria-hidden="true">
+        <defs>
+          <linearGradient id="beamGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--beam-edge)" />
+            <stop offset="30%" stop-color="var(--beam-mid)" />
+            <stop offset="50%" stop-color="var(--beam-core)" />
+            <stop offset="70%" stop-color="var(--beam-mid)" />
+            <stop offset="100%" stop-color="var(--beam-edge)" />
+          </linearGradient>
+          <filter id="beamBlur">
+            <feGaussianBlur stdDeviation="8" />
+          </filter>
+        </defs>
+        <polygon id="beamPath" fill="url(#beamGradient)" filter="url(#beamBlur)" />
+      </svg>
+      <div class="light-source" id="lightSource"></div>
+    </div>
 
-  <button class="theme-toggle" aria-label="テーマ切替">
-    <span class="theme-icon">&#9790;</span>
-  </button>
+    <button class="theme-toggle" aria-label="テーマ切替">
+      <span class="theme-icon">&#9790;</span>
+    </button>
 
-  <div class="container">
-    <header class="profile-header">
-      <img src="icon.png" alt="" class="icon">
-      <div class="name-container">
-        <span class="name">
-          <span class="char-yo">余</span><span class="char-haku-wrapper" id="hakuWrapper"><span class="char-haku-glow"></span><span class="char-haku">白</span></span>
-        </span>
-      </div>
-      <p class="user-id">404nowhere</p>
-      <p class="title">なんでも実況配信者</p>
-    </header>
+    <div class="container" id="mainContainer">
+      <header class="profile-header">
+        <img src="icon.png" alt="" class="icon">
+        <div class="name-container">
+          <span class="name">
+            <span class="char-yo">余</span><span class="char-haku-wrapper" id="hakuWrapper"><span class="char-haku-glow"></span><span class="char-haku-shadow" aria-hidden="true">白</span><span class="char-haku">白</span></span>
+          </span>
+        </div>
+        <p class="user-id">404nowhere</p>
+        <p class="title">なんでも実況配信者</p>
+      </header>
 
-    <p class="intro">
-      存在しない人。某スラム街掲示板を中心に、なんでも実況しています。<br>Twitchは出島、YouTubeはアーカイブ保管庫。
-    </p>
+      <p class="intro">
+        存在しない人。某スラム街掲示板を中心に、なんでも実況しています。<br>Twitchは出島、YouTubeはアーカイブ保管庫。
+      </p>
 
-    <nav class="links">
-      <a href="https://x.com/0404nowhere">X</a>
-      <a href="https://www.twitch.tv/404nowhere">Twitch</a>
-      <a href="https://www.youtube.com/@blank_404Nowhere">YouTube</a>
-      <a href="https://odaibako.net/u/0404nowhere">お題箱</a>
-      <a href="https://steamcommunity.com/profiles/76561198061084702/">Steam</a>
-    </nav>
+      <nav class="links">
+        <a href="https://x.com/0404nowhere">X</a>
+        <a href="https://www.twitch.tv/404nowhere">Twitch</a>
+        <a href="https://www.youtube.com/@blank_404Nowhere">YouTube</a>
+        <a href="https://odaibako.net/u/0404nowhere">お題箱</a>
+        <a href="https://steamcommunity.com/profiles/76561198061084702/">Steam</a>
+      </nav>
 
-    <section class="section">
-      <h2 class="section-title">好きな作品</h2>
-      <ul class="favorites-list">
-        <li>Depersonalization（人格解体）</li>
-        <li>OMORI</li>
-        <li>HAPPY SAIN† SHEOL</li>
-        <li>ghostpia</li>
-        <li>Lavender Quartz 境界秤動</li>
-        <li>Cafe DReAMLAND</li>
-        <li>Milk outside a bag of milk outside a bag of milk</li>
-        <li>Studio System: Guardian Angel</li>
-        <li>VA-11 Hall-A: Cyberpunk Bartender Action</li>
-      </ul>
-    </section>
+      <section class="section">
+        <h2 class="section-title">好きな作品</h2>
+        <ul class="favorites-list">
+          <li>Depersonalization（人格解体）</li>
+          <li>OMORI</li>
+          <li>HAPPY SAIN† SHEOL</li>
+          <li>ghostpia</li>
+          <li>Lavender Quartz 境界秤動</li>
+          <li>Cafe DReAMLAND</li>
+          <li>Milk outside a bag of milk outside a bag of milk</li>
+          <li>Studio System: Guardian Angel</li>
+          <li>VA-11 Hall-A: Cyberpunk Bartender Action</li>
+        </ul>
+      </section>
 
-    <section class="section">
-      <div class="likes-dislikes">
-        <p>好き：物語を読むこと、ビジュアルノベル、辛いラーメン、台湾ラーメン、<br>寝ること。</p>
-        <p>苦手：近所の工事の音。</p>
-      </div>
-    </section>
+      <section class="section">
+        <div class="likes-dislikes">
+          <p>好き：物語を読むこと、ビジュアルノベル、辛いラーメン、台湾ラーメン、<br>寝ること。</p>
+          <p>苦手：近所の工事の音。</p>
+        </div>
+      </section>
 
-    <aside class="acquaintance-card">
-      <h3>知人</h3>
-      <a href="https://github.com/kaedekiku" class="name-link">kaedekiku</a>
-      <p class="desc">LiveMateの偽物の専ブラをバイブコーディングで作った人らしいです。LiveFakeにはお世話になっております。</p>
-      <p class="note">※ 本人はバイブコーディングで制作しておりコーディングはできないため、制作物に関する責任は負いかねるとのことです。</p>
-    </aside>
+      <aside class="acquaintance-card">
+        <h3>知人</h3>
+        <a href="https://github.com/kaedekiku" class="name-link">kaedekiku</a>
+        <p class="desc">LiveMateの偽物の専ブラをバイブコーディングで作った人らしいです。LiveFakeにはお世話になっております。</p>
+        <p class="note">※ 本人はバイブコーディングで制作しておりコーディングはできないため、制作物に関する責任は負いかねるとのことです。</p>
+      </aside>
 
-    <footer>
-      404 — この人物は存在しません
-    </footer>
+      <footer>
+        404 — この人物は存在しません
+      </footer>
+    </div>
   </div>
 
   <script>
@@ -500,7 +530,8 @@
       const beamPath = document.getElementById('beamPath');
       const beamSvg = document.getElementById('beamSvg');
       const lightLayer = document.getElementById('lightLayer');
-      const lightSource = document.getElementById('lightSource');
+      const pageWrapper = document.getElementById('pageWrapper');
+      const mainContainer = document.getElementById('mainContainer');
       const hakuWrapper = document.getElementById('hakuWrapper');
 
       function getSystemTheme() {
@@ -526,22 +557,16 @@
         const sourceX = docWidth - 10;
         const sourceY = 10;
 
-        // Position light source element
-        lightSource.style.right = '-12px';
-        lightSource.style.top = '-12px';
+        // Height based on container only (excludes light layer from calculation)
+        const containerRect = mainContainer.getBoundingClientRect();
+        const contentHeight = containerRect.height + containerRect.top + scrollY;
+        const wrapperHeight = Math.max(contentHeight, window.innerHeight);
 
-        // Set light layer size to cover content without causing scroll
-        const docHeight = Math.max(
-          document.body.scrollHeight,
-          document.documentElement.scrollHeight,
-          document.body.offsetHeight
-        );
-        lightLayer.style.height = docHeight + 'px';
+        // Set wrapper height to match content (light layer inherits via height: 100%)
+        pageWrapper.style.minHeight = wrapperHeight + 'px';
 
-        // Set SVG viewBox to cover document
-        beamSvg.setAttribute('viewBox', `0 0 ${docWidth} ${docHeight}`);
-        beamSvg.style.width = docWidth + 'px';
-        beamSvg.style.height = docHeight + 'px';
+        // Set SVG viewBox to cover content area
+        beamSvg.setAttribute('viewBox', `0 0 ${docWidth} ${wrapperHeight}`);
 
         // Calculate beam geometry
         const dx = targetX - sourceX;
