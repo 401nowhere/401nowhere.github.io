@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>余白 - 404nowhere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Dark theme - warm midnight with sunrise gold accent */
+      --bg-base: #0d0f18;
+      --bg-surface: #131620;
+      --text-primary: #e8e6ec;
+      --text-secondary: #c4c0cc;
+      --text-muted: #9590a0;
+      --accent: #e8c090;
+      --accent-deep: #d4a878;
+      --link-color: #d4c8b8;
+      --link-hover: #f0e8e0;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.08);
+      /* Sunrise gold to peach - dawn light */
+      --beam-core: rgba(245, 201, 138, 0.60);
+      --beam-mid: rgba(242, 184, 160, 0.22);
+      --beam-edge: rgba(240, 180, 150, 0);
+      --haku-glow-center: rgba(245, 201, 138, 0.82);
+      --haku-glow-mid: rgba(242, 184, 160, 0.40);
+      --haku-glow-edge: rgba(240, 180, 150, 0);
+      --haku-text-color: #f5d8b0;
+      --grain-opacity: 0.025;
+      --light-source-bg: radial-gradient(
+        circle,
+        rgba(245, 210, 165, 0.90) 0%,
+        rgba(242, 190, 155, 0.35) 45%,
+        transparent 70%
+      );
+      --light-source-opacity: 1;
+    }
+
+    [data-theme="light"] {
+      /* Light theme - warm paper with sunset orange/amber */
+      --bg-base: #f6f4f0;
+      --bg-surface: #faf8f5;
+      --text-primary: #1c1820;
+      --text-secondary: #3a3540;
+      --text-muted: #605868;
+      --accent: #c86828;
+      --accent-deep: #a85520;
+      --link-color: #8a5a30;
+      --link-hover: #5a3818;
+      --card-bg: rgba(0, 0, 0, 0.025);
+      --card-border: rgba(0, 0, 0, 0.06);
+      /* Sunset orange/amber - evening warmth */
+      --beam-core: rgba(224, 120, 64, 0.38);
+      --beam-mid: rgba(240, 168, 96, 0.20);
+      --beam-edge: rgba(240, 160, 90, 0);
+      --haku-glow-center: rgba(224, 120, 64, 0.58);
+      --haku-glow-mid: rgba(240, 168, 96, 0.30);
+      --haku-glow-edge: rgba(240, 160, 90, 0);
+      --haku-text-color: #c86828;
+      --grain-opacity: 0.03;
+      --light-source-bg: radial-gradient(
+        circle,
+        rgba(224, 120, 64, 0.70) 0%,
+        rgba(240, 168, 96, 0.28) 50%,
+        transparent 75%
+      );
+      --light-source-opacity: 1;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 18px;
+      /* Ensure single scroll context */
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body {
+      font-family: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 2.0;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      background: var(--bg-base);
+      /* Remove min-height: 100vh to avoid scroll issues */
+      min-height: 100%;
+      transition: background 0.4s ease, color 0.3s ease;
+      /* Only hide horizontal overflow, let document scroll naturally */
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Film grain texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* Light layer container - fixed size, no scroll interference */
+    .light-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      pointer-events: none;
+      /* Prevent light layer from creating scroll */
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* Light beam SVG container */
+    .light-beam-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Light source glow at page top-right */
+    .light-source {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 48px;
+      height: 48px;
+      background: var(--light-source-bg);
+      filter: blur(8px);
+      pointer-events: none;
+      z-index: 3;
+      opacity: var(--light-source-opacity);
+      transition: opacity 0.4s ease;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 40em;
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem 3rem;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+
+    .theme-toggle:hover {
+      background: var(--card-border);
+      color: var(--text-primary);
+    }
+
+    .profile-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 1.5rem;
+      border: 2px solid var(--card-border);
+    }
+
+    .name-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 0.6rem;
+    }
+
+    .name {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 2.6rem;
+      font-weight: 500;
+      letter-spacing: 0.35em;
+      margin-right: -0.35em;
+      display: inline-flex;
+    }
+
+    .char-yo {
+      color: var(--text-primary);
+    }
+
+    .char-haku-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .char-haku-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 4.2rem;
+      height: 4.8rem;
+      background: radial-gradient(
+        ellipse 100% 115% at 50% 48%,
+        var(--haku-glow-center) 0%,
+        var(--haku-glow-mid) 50%,
+        var(--haku-glow-edge) 100%
+      );
+      filter: blur(12px);
+      opacity: 1;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes haku-glow-pulse {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+        opacity: 0.9;
+      }
+    }
+
+    [data-theme="dark"] .char-haku-glow {
+      animation: haku-glow-pulse 12s ease-in-out infinite;
+    }
+
+    .char-haku {
+      position: relative;
+      z-index: 1;
+      color: var(--haku-text-color);
+    }
+
+    [data-theme="dark"] .char-haku {
+      text-shadow: 0 0 18px rgba(245, 201, 138, 0.5);
+    }
+
+    [data-theme="light"] .char-haku {
+      text-shadow: 0 0 12px rgba(224, 120, 64, 0.40);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .char-haku-glow {
+        animation: none !important;
+      }
+    }
+
+    .user-id {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .title {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 3rem;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem 1.8rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .links a {
+      color: var(--link-color);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 400;
+      transition: color 0.2s ease;
+    }
+
+    .links a:hover {
+      color: var(--link-hover);
+    }
+
+    .section {
+      margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .favorites-list {
+      list-style: none;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .favorites-list li {
+      margin-bottom: 0.4rem;
+    }
+
+    .likes-dislikes {
+      text-align: center;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 2.0;
+    }
+
+    .likes-dislikes p {
+      margin-bottom: 0.3rem;
+    }
+
+    .acquaintance-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 1.4rem 1.6rem;
+      margin-top: 3.5rem;
+      font-size: 1rem;
+    }
+
+    .acquaintance-card h3 {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.7rem;
+    }
+
+    .acquaintance-card .name-link {
+      color: var(--link-color);
+      text-decoration: none;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .acquaintance-card .name-link:hover {
+      color: var(--link-hover);
+    }
+
+    .acquaintance-card .desc {
+      color: var(--text-secondary);
+      margin: 0.6rem 0;
+    }
+
+    .acquaintance-card .note {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.7rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding-top: 1.8rem;
+      border-top: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <!-- Light layer: document-relative, scrolls with page -->
+  <div class="light-layer" id="lightLayer">
+    <svg class="light-beam-svg" id="beamSvg" aria-hidden="true">
+      <defs>
+        <linearGradient id="beamGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="var(--beam-edge)" />
+          <stop offset="30%" stop-color="var(--beam-mid)" />
+          <stop offset="50%" stop-color="var(--beam-core)" />
+          <stop offset="70%" stop-color="var(--beam-mid)" />
+          <stop offset="100%" stop-color="var(--beam-edge)" />
+        </linearGradient>
+        <filter id="beamBlur">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
+      </defs>
+      <polygon id="beamPath" fill="url(#beamGradient)" filter="url(#beamBlur)" />
+    </svg>
+    <div class="light-source" id="lightSource"></div>
+  </div>
+
+  <button class="theme-toggle" aria-label="テーマ切替">
+    <span class="theme-icon">&#9790;</span>
+  </button>
+
+  <div class="container">
+    <header class="profile-header">
+      <img src="icon.png" alt="" class="icon">
+      <div class="name-container">
+        <span class="name">
+          <span class="char-yo">余</span><span class="char-haku-wrapper" id="hakuWrapper"><span class="char-haku-glow"></span><span class="char-haku">白</span></span>
+        </span>
+      </div>
+      <p class="user-id">404nowhere</p>
+      <p class="title">なんでも実況配信者</p>
+    </header>
+
+    <p class="intro">
+      存在しない人。某スラム街掲示板を中心に、なんでも実況しています。<br>Twitchは出島、YouTubeはアーカイブ保管庫。
+    </p>
+
+    <nav class="links">
+      <a href="https://x.com/0404nowhere">X</a>
+      <a href="https://www.twitch.tv/404nowhere">Twitch</a>
+      <a href="https://www.youtube.com/@blank_404Nowhere">YouTube</a>
+      <a href="https://odaibako.net/u/0404nowhere">お題箱</a>
+      <a href="https://steamcommunity.com/profiles/76561198061084702/">Steam</a>
+    </nav>
+
+    <section class="section">
+      <h2 class="section-title">好きな作品</h2>
+      <ul class="favorites-list">
+        <li>Depersonalization（人格解体）</li>
+        <li>OMORI</li>
+        <li>HAPPY SAIN† SHEOL</li>
+        <li>ghostpia</li>
+        <li>Lavender Quartz 境界秤動</li>
+        <li>Cafe DReAMLAND</li>
+        <li>Milk outside a bag of milk outside a bag of milk</li>
+        <li>Studio System: Guardian Angel</li>
+        <li>VA-11 Hall-A: Cyberpunk Bartender Action</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="likes-dislikes">
+        <p>好き：物語を読むこと、ビジュアルノベル、辛いラーメン、台湾ラーメン、<br>寝ること。</p>
+        <p>苦手：近所の工事の音。</p>
+      </div>
+    </section>
+
+    <aside class="acquaintance-card">
+      <h3>知人</h3>
+      <a href="https://github.com/kaedekiku" class="name-link">kaedekiku</a>
+      <p class="desc">LiveMateの偽物の専ブラをバイブコーディングで作った人らしいです。LiveFakeにはお世話になっております。</p>
+      <p class="note">※ 本人はバイブコーディングで制作しておりコーディングはできないため、制作物に関する責任は負いかねるとのことです。</p>
+    </aside>
+
+    <footer>
+      404 — この人物は存在しません
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      const toggle = document.querySelector('.theme-toggle');
+      const icon = toggle.querySelector('.theme-icon');
+      const body = document.body;
+      const beamPath = document.getElementById('beamPath');
+      const beamSvg = document.getElementById('beamSvg');
+      const lightLayer = document.getElementById('lightLayer');
+      const lightSource = document.getElementById('lightSource');
+      const hakuWrapper = document.getElementById('hakuWrapper');
+
+      function getSystemTheme() {
+        return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+
+      function setTheme(theme) {
+        body.setAttribute('data-theme', theme);
+        icon.innerHTML = theme === 'dark' ? '&#9790;' : '&#9728;';
+      }
+
+      function updateBeam() {
+        const hakuRect = hakuWrapper.getBoundingClientRect();
+        const scrollY = window.scrollY || window.pageYOffset;
+        const scrollX = window.scrollX || window.pageXOffset;
+
+        // Target position in document coordinates
+        const targetX = hakuRect.left + scrollX + hakuRect.width / 2;
+        const targetY = hakuRect.top + scrollY + hakuRect.height / 2;
+
+        // Light source at page top-right (document coordinates)
+        const docWidth = document.documentElement.clientWidth;
+        const sourceX = docWidth - 10;
+        const sourceY = 10;
+
+        // Position light source element
+        lightSource.style.right = '-12px';
+        lightSource.style.top = '-12px';
+
+        // Set light layer size to cover content without causing scroll
+        const docHeight = Math.max(
+          document.body.scrollHeight,
+          document.documentElement.scrollHeight,
+          document.body.offsetHeight
+        );
+        lightLayer.style.height = docHeight + 'px';
+
+        // Set SVG viewBox to cover document
+        beamSvg.setAttribute('viewBox', `0 0 ${docWidth} ${docHeight}`);
+        beamSvg.style.width = docWidth + 'px';
+        beamSvg.style.height = docHeight + 'px';
+
+        // Calculate beam geometry
+        const dx = targetX - sourceX;
+        const dy = targetY - sourceY;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        const ux = dx / length;
+        const uy = dy / length;
+        const perpX = -uy;
+        const perpY = ux;
+        const beamWidthSource = 28;
+        const beamWidthEnd = 18;
+        const x1 = sourceX + perpX * beamWidthSource;
+        const y1 = sourceY + perpY * beamWidthSource;
+        const x2 = sourceX - perpX * beamWidthSource;
+        const y2 = sourceY - perpY * beamWidthSource;
+        const x3 = targetX - perpX * beamWidthEnd;
+        const y3 = targetY - perpY * beamWidthEnd;
+        const x4 = targetX + perpX * beamWidthEnd;
+        const y4 = targetY + perpY * beamWidthEnd;
+        beamPath.setAttribute('points', `${x1},${y1} ${x2},${y2} ${x3},${y3} ${x4},${y4}`);
+      }
+
+      const saved = localStorage.getItem('theme');
+      if (saved) {
+        setTheme(saved);
+      } else {
+        setTheme(getSystemTheme());
+      }
+
+      toggle.addEventListener('click', function() {
+        const current = body.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+        localStorage.setItem('theme', next);
+      });
+
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('theme')) {
+          setTheme(e.matches ? 'light' : 'dark');
+        }
+      });
+
+      // Initial beam calculation
+      updateBeam();
+
+      // Recalculate on resize only (not on scroll - light is document-relative)
+      window.addEventListener('resize', updateBeam);
+
+      // Recalculate after fonts load
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateBeam);
+      }
+    })();
+  </script>
+</body>
+</html>
