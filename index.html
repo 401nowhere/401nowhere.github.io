@@ -75,9 +75,9 @@
       --haku-glow-center: rgba(224, 120, 64, 0.35);
       --haku-glow-mid: rgba(240, 168, 96, 0.18);
       --haku-glow-edge: rgba(240, 160, 90, 0);
-      --haku-text-color: #c86828;
-      --haku-text-highlight: #e88040;
-      --haku-text-shadow: #985018;
+      --haku-text-color: #a34c18;
+      --haku-text-highlight: #b45620;
+      --haku-text-shadow: #8f4016;
       --haku-drop-shadow: rgba(80, 50, 30, 0.28);
       --name-ambient: rgba(224, 120, 64, 0.04);
       --grain-opacity: 0.03;
@@ -336,25 +336,53 @@
       margin-bottom: 3rem;
       color: var(--text-secondary);
       font-size: 1rem;
+      text-wrap: balance;
+    }
+
+    .intro .phrase {
+      display: inline-block;
     }
 
     .links {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.6rem 1.8rem;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
       margin-bottom: 3.5rem;
     }
 
-    .links a {
-      color: var(--link-color);
-      text-decoration: none;
-      font-size: 1rem;
-      font-weight: 400;
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.2rem 1.4rem;
     }
 
-    .links a:hover {
+    .links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      color: var(--link-color);
+      font-size: 1rem;
+      font-weight: 400;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.28em;
+      text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+    }
+
+    .links a:hover,
+    .links a:focus-visible {
       color: var(--link-hover);
+      text-decoration-color: currentColor;
+      text-decoration-thickness: 2px;
+    }
+
+    :focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
     }
 
     .section {
@@ -380,6 +408,7 @@
 
     .favorites-list li {
       margin-bottom: 0.4rem;
+      text-wrap: balance;
     }
 
     .likes-dislikes {
@@ -394,10 +423,11 @@
     }
 
     .acquaintance-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 6px;
-      padding: 1.4rem 1.6rem;
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--card-border);
+      border-radius: 0;
+      padding: 1.2rem 0.4rem 0;
       margin-top: 3.5rem;
       font-size: 1rem;
     }
@@ -425,13 +455,13 @@
 
     .acquaintance-card .desc {
       color: var(--text-secondary);
-      margin: 0.6rem 0;
+      margin: 0.4rem 0;
     }
 
     .acquaintance-card .note {
       color: var(--text-muted);
       font-size: 0.9rem;
-      margin-top: 0.7rem;
+      margin-top: 0.5rem;
     }
 
     footer {
@@ -443,6 +473,24 @@
       font-size: 0.9rem;
       font-weight: 400;
       letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 480px) and (max-height: 720px) {
+      .container {
+        padding-top: 3rem;
+      }
+      .profile-header {
+        margin-bottom: 2rem;
+      }
+      .intro {
+        margin-bottom: 2rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .theme-toggle {
+        position: absolute;
+      }
     }
   </style>
 </head>
@@ -473,30 +521,34 @@
       <span class="theme-icon">&#9790;</span>
     </button>
 
-    <div class="container" id="mainContainer">
+    <main class="container" id="mainContainer">
       <header class="profile-header">
         <img src="icon.png" alt="" class="icon">
         <div class="name-container">
-          <span class="name">
+          <h1 class="name">
             <span class="char-yo">余</span><span class="char-haku-wrapper" id="hakuWrapper"><span class="char-haku-glow"></span><span class="char-haku-shadow" aria-hidden="true">白</span><span class="char-haku">白</span></span>
-          </span>
+          </h1>
         </div>
         <p class="user-id">404nowhere</p>
         <p class="title">なんでも実況配信者</p>
       </header>
 
       <p class="intro">
-        存在しない人。某スラム街掲示板を中心に、なんでも実況しています。<br>Twitchは出島、YouTubeはアーカイブ保管庫。
+        存在しない人。某スラム街掲示板を中心に、なんでも実況しています。<br><span class="phrase">Twitchは出島、</span><span class="phrase">YouTubeはアーカイブ保管庫。</span>
       </p>
 
-      <nav class="links">
-        <a href="https://x.com/0404nowhere">X</a>
-        <a href="https://www.twitch.tv/404nowhere">Twitch</a>
-        <a href="https://www.youtube.com/@blank_404Nowhere">YouTube</a>
-        <a href="https://odaibako.net/u/0404nowhere">お題箱</a>
-        <a href="https://steamcommunity.com/profiles/76561198061084702/">Steam</a>
-        <a href="https://www.amazon.jp/hz/wishlist/ls/FD1XQW0YFGIO?ref_=wl_share">Amazon欲しいものリスト</a>
-        <a href="https://bbs.jpnkn.com/404nowhere/">JPNKN掲示板</a>
+      <nav class="links" aria-label="リンク一覧">
+        <div class="link-row">
+          <a href="https://bbs.jpnkn.com/404nowhere/">JPNKN掲示板</a>
+          <a href="https://www.twitch.tv/404nowhere">Twitch</a>
+          <a href="https://www.youtube.com/@blank_404Nowhere">YouTube</a>
+        </div>
+        <div class="link-row">
+          <a href="https://x.com/0404nowhere">X</a>
+          <a href="https://odaibako.net/u/0404nowhere">お題箱</a>
+          <a href="https://steamcommunity.com/profiles/76561198061084702/">Steam</a>
+          <a href="https://www.amazon.jp/hz/wishlist/ls/FD1XQW0YFGIO?ref_=wl_share">Amazon欲しいものリスト</a>
+        </div>
       </nav>
 
       <section class="section">
@@ -531,7 +583,7 @@
       <footer>
         404 — この人物は存在しません
       </footer>
-    </div>
+    </main>
   </div>
 
   <script>
@@ -550,9 +602,18 @@
         return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       }
 
-      function setTheme(theme) {
+      let mode = localStorage.getItem('theme-mode') || localStorage.getItem('theme') || 'auto';
+      if (mode !== 'auto' && mode !== 'light' && mode !== 'dark') {
+        mode = 'auto';
+      }
+
+      function applyMode(nextMode) {
+        mode = nextMode;
+        const theme = mode === 'auto' ? getSystemTheme() : mode;
         body.setAttribute('data-theme', theme);
-        icon.innerHTML = theme === 'dark' ? '&#9790;' : '&#9728;';
+        icon.innerHTML = mode === 'auto' ? '&#9684;' : mode === 'light' ? '&#9728;' : '&#9790;';
+        const label = mode === 'auto' ? 'テーマ切替（現在：自動）' : mode === 'light' ? 'テーマ切替（現在：ライト）' : 'テーマ切替（現在：ダーク）';
+        toggle.setAttribute('aria-label', label);
       }
 
       function updateBeam() {
@@ -601,23 +662,17 @@
         beamPath.setAttribute('points', `${x1},${y1} ${x2},${y2} ${x3},${y3} ${x4},${y4}`);
       }
 
-      const saved = localStorage.getItem('theme');
-      if (saved) {
-        setTheme(saved);
-      } else {
-        setTheme(getSystemTheme());
-      }
+      applyMode(mode);
 
       toggle.addEventListener('click', function() {
-        const current = body.getAttribute('data-theme');
-        const next = current === 'dark' ? 'light' : 'dark';
-        setTheme(next);
-        localStorage.setItem('theme', next);
+        const next = mode === 'auto' ? 'light' : mode === 'light' ? 'dark' : 'auto';
+        localStorage.setItem('theme-mode', next);
+        applyMode(next);
       });
 
-      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function(e) {
-        if (!localStorage.getItem('theme')) {
-          setTheme(e.matches ? 'light' : 'dark');
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function() {
+        if (mode === 'auto') {
+          applyMode('auto');
         }
       });
 
